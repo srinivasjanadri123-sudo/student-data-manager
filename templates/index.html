@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Data Manager</title>
+
+   <link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+{% if not dashboard %}
+
+<!-- ================= LOGIN PAGE ================= -->
+
+<div class="login-container">
+
+    <div class="login-box">
+
+        <h1>student data manager</h1>
+
+        <p class="subtitle">
+            Login to continue
+        </p>
+
+        {% if login_error %}
+            <div class="error">
+                {{ login_error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="/">
+
+            <label>Username</label>
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter username"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="text"
+                name="password"
+                placeholder="Enter password"
+                required
+            >
+
+            <button type="submit" class="login-btn">
+                Login
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+{% else %}
+
+<!-- ================= DASHBOARD ================= -->
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+           🎓 Student Manager
+        </div>
+
+        <nav>
+
+            <a href="/dashboard" class="active">
+                📊 Dashboard
+            </a>
+
+            <a href="#addStudent">
+                ➕ Add Student
+            </a>
+
+            <a href="#studentList">
+                👨‍🎓 Student List
+            </a>
+
+        </nav>
+
+        <a href="/logout" class="logout">
+            🚪 Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h2>The National College (Basavanagudi)</h2>
+
+                <p>
+                    Welcome, {{ username }}
+                </p>
+
+            </div>
+
+            <div class="profile">
+                👤 {{ username }}
+            </div>
+
+        </header>
+
+
+        <!-- STAT CARD -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    👨‍🎓
+                </div>
+
+                <div>
+
+                    <p>Total Students</p>
+
+                    <h2 id="totalStudents">
+                        {{ total_students }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD STUDENT -->
+
+        <section class="card" id="addStudent">
+
+            <div class="card-header">
+
+                <h2>➕ Add Student</h2>
+
+            </div>
+
+            <form
+                action="/add_student"
+                method="POST"
+                class="student-form"
+            >
+
+                <div class="form-group">
+
+                    <label>Student Name <span style="color: red;">*</span></label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Enter student name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Roll Number <span style="color: red;">*</span></label>
+
+                    <input
+                        type="text"
+                        name="roll_no"
+                        placeholder="Enter roll number"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Course <span style="color: red;">*</span></label>
+
+                    <input
+                        type="text"
+                        name="course"
+                        placeholder="Example: BCA , BBA  , B.com"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Year <span style="color: red;">*</span></label>
+
+                    <select name="year" required>
+
+                        <option value="">
+                            Select Year
+                        </option>
+
+                        <option value="1st Year">
+                            1st Year
+                        </option>
+
+                        <option value="2nd Year">
+                            2nd Year
+                        </option>
+
+                        <option value="3rd Year">
+                            3rd Year
+                        </option>
+
+                         <option value="4th Year">
+                            4th Year
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Email <span style="color: red;">*</span></label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Enter email"
+                    >
+
+                </div>
+
+
+                <div class="form-group button-group">
+
+                    <button
+                        type="submit"
+                        class="add-btn"
+                    >
+                        Add Student
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- STUDENT LIST -->
+
+        <section class="card" id="studentList">
+
+            <div class="card-header">
+
+                <h2>👨‍🎓 Student List</h2>
+
+                <input
+                    type="text"
+                    id="searchBox"
+                    class="search-box"
+                    placeholder="🔎 Search student..."
+                >
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Roll No</th>
+                            <th>Course</th>
+                            <th>Year</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="studentTable">
+
+                    {% for student in students %}
+
+                        <tr>
+
+                            <td>
+                                {{ student.id }}
+                            </td>
+
+                            <td>
+                                {{ student.name }}
+                            </td>
+
+                            <td>
+                                {{ student.roll_no }}
+                            </td>
+
+                            <td>
+                                {{ student.course }}
+                            </td>
+
+                            <td>
+                                {{ student.year }}
+                            </td>
+
+                            <td>
+                                {{ student.email }}
+                            </td>
+
+                            <td class="actions">
+
+                                <button
+                                    class="edit-btn"
+                                    onclick="editStudent(
+                                        '{{ student.id }}',
+                                        '{{ student.name }}',
+                                        '{{ student.roll_no }}',
+                                        '{{ student.course }}',
+                                        '{{ student.year }}',
+                                        '{{ student.email }}'
+                                    )"
+                                >
+                                    ✏️ Edit
+                                </button>
+
+
+                                <form
+                                    action="/delete_student/{{ student.id }}"
+                                    method="POST"
+                                    class="delete-form"
+                                    onsubmit="return confirmDelete()"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="delete-btn"
+                                    >
+                                        🗑️ Delete
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td
+                                colspan="7"
+                                class="no-data"
+                            >
+                                No students found.
+                                Add your first student above.
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ================= EDIT MODAL ================= -->
+
+<div
+    id="editModal"
+    class="modal"
+>
+
+    <div class="modal-content">
+
+        <span
+            class="close"
+            onclick="closeEditModal()"
+        >
+            &times;
+        </span>
+
+        <h2>✏️ Edit Student</h2>
+
+
+        <form
+            id="editForm"
+            method="POST"
+        >
+
+            <label>Name</label>
+
+            <input
+                type="text"
+                id="editName"
+                name="name"
+                required
+            >
+
+
+            <label>Roll Number</label>
+
+            <input
+                type="text"
+                id="editRoll"
+                name="roll_no"
+                required
+            >
+
+
+            <label>Course</label>
+
+            <input
+                type="text"
+                id="editCourse"
+                name="course"
+                required
+            >
+
+
+            <label>Year</label>
+
+            <select
+                id="editYear"
+                name="year"
+                required
+            >
+
+                <option value="1st Year">
+                    1st Year
+                </option>
+
+                <option value="2nd Year">
+                    2nd Year
+                </option>
+
+                <option value="3rd Year">
+                    3rd Year
+                </option>
+
+            </select>
+
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                id="editEmail"
+                name="email"
+            >
+
+
+            <button
+                type="submit"
+                class="save-btn"
+            >
+                Save Changes
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+{% endif %}
+
+</body>
+</html>
